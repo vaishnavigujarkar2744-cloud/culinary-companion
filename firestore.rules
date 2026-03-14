@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: recipes
+    // Fields:
+    //   - title: string (required)
+    //   - author: string
+    //   - prepTime: int
+    //   - cookTime: int
+    //   - servings: int
+    //   - tags: list
+    //   - ingredients: list (required)
+    //   - steps: list (required)
+    //
+    // Collection: shoppingList
+    // Fields:
+    //   - userId: string (required)
+    //   - item: string (required)
+    //   - amount: number
+    //   - unit: string
+    //   - checked: bool
+    //
+    // Collection: pantry
+    // Fields:
+    //   - userId: string (required)
+    //   - item: string (required)
+    //   - amount: number
+    //   - unit: string
+    //
+    // ===============================================================
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "vaishnavigujarkar2744@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidRecipe(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() < 100 &&
+             data.ingredients is list && data.steps is list;
+    }
+
+    function isValidPantryItem(data) {
+      return data.userId == request.auth.uid &&
+             data.item is string && data.item.size() > 0 &&
+             data.amount is number;
+    }
+
+    function isValidShoppingItem(data) {
+      return data.userId == request.auth.uid &&
+             data.item is string && data.item.size() > 0;
+    }
+
+    function isValidRating(data) {
+      return data.userId == request.auth.uid &&
+             data.score is int && data.score >= 1 && data.score <= 5;
+    }
+
+    // Recipes: Anyone can read, only authenticated can create (for now)
+    match /recipes/{recipeId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidRecipe(request.resource.data);
+      allow update, delete: if isAuthenticated(); // In a real app, check if author
+    }
+
+    // User Preferences: Only owner can read/write
+    match /userPreferences/{prefId} {
+      allow read, write: if isOwner(request.resource.data.userId || resource.data.userId);
+    }
+
+    // Pantry: Only owner can read/write
+    match /pantry/{itemId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidPantryItem(request.resource.data);
+      allow update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // Ratings: Anyone can read, only owner can write
+    match /ratings/{ratingId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidRating(request.resource.data);
+      allow update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // Shopping List: Only owner can read/write
+    match /shoppingList/{itemId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidShoppingItem(request.resource.data);
+      allow update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

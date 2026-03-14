@@ -1,0 +1,87 @@
+{
+  "entities": {
+    "Recipe": {
+      "title": "Recipe",
+      "description": "A cooking recipe with ingredients and steps.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Name of the dish" },
+        "author": { "type": "string", "description": "Creator of the recipe" },
+        "prepTime": { "type": "integer", "description": "Preparation time in minutes" },
+        "cookTime": { "type": "integer", "description": "Cooking time in minutes" },
+        "servings": { "type": "integer", "description": "Number of servings" },
+        "tags": { "type": "array", "items": { "type": "string" }, "description": "Cuisine, difficulty, etc." },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "amount": { "type": "number" },
+              "unit": { "type": "string" },
+              "item": { "type": "string" }
+            },
+            "required": ["amount", "unit", "item"]
+          }
+        },
+        "steps": { "type": "array", "items": { "type": "string" } },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["title", "ingredients", "steps"]
+    },
+    "UserPreference": {
+      "title": "UserPreference",
+      "description": "User's dietary restrictions and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "allergies": { "type": "array", "items": { "type": "string" } },
+        "diets": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["userId"]
+    },
+    "PantryItem": {
+      "title": "PantryItem",
+      "description": "An item currently in the user's kitchen.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "item": { "type": "string" },
+        "amount": { "type": "number" },
+        "unit": { "type": "string" }
+      },
+      "required": ["userId", "item"]
+    },
+    "Rating": {
+      "title": "Rating",
+      "description": "User's feedback on a recipe.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "recipeId": { "type": "string" },
+        "score": { "type": "integer" },
+        "notes": { "type": "string" }
+      },
+      "required": ["userId", "recipeId", "score"]
+    },
+    "ShoppingItem": {
+      "title": "ShoppingItem",
+      "description": "An item to be purchased.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "item": { "type": "string" },
+        "amount": { "type": "number" },
+        "unit": { "type": "string" },
+        "checked": { "type": "boolean" }
+      },
+      "required": ["userId", "item"]
+    }
+  },
+  "firestore": {
+    "recipes": { "schema": "Recipe", "description": "Global recipe collection" },
+    "userPreferences": { "schema": "UserPreference", "description": "User dietary settings" },
+    "pantry": { "schema": "PantryItem", "description": "User's current stock" },
+    "ratings": { "schema": "Rating", "description": "Recipe reviews" },
+    "shoppingList": { "schema": "ShoppingItem", "description": "User's shopping list" }
+  }
+}

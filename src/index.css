@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", serif;
+  
+  --color-sage: #8A9A5B;
+  --color-terracotta: #E2725B;
+  --color-warm-white: #FDFBF7;
+  --color-ink: #2C2C2C;
+}
+
+@layer base {
+  body {
+    @apply bg-warm-white text-ink font-sans;
+  }
+  
+  h1, h2, h3 {
+    @apply font-serif;
+  }
+}
+
+.recipe-card {
+  @apply bg-white rounded-2xl shadow-sm border border-black/5 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-md;
+}
+
+.btn-primary {
+  @apply bg-terracotta text-white px-6 py-2 rounded-full font-medium transition-opacity hover:opacity-90 active:scale-95;
+}
+
+.btn-secondary {
+  @apply bg-sage text-white px-6 py-2 rounded-full font-medium transition-opacity hover:opacity-90 active:scale-95;
+}
+
+.active-step {
+  @apply text-4xl leading-tight font-serif text-ink;
+}
+
+.glass-panel {
+  @apply bg-white/80 backdrop-blur-md border-l border-black/5;
+}

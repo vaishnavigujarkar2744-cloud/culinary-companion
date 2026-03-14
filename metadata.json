@@ -1,0 +1,5 @@
+{
+  "name": "Culinary Companion",
+  "description": "A smart recipe manager and kitchen assistant with active cooking mode, scaling, and pantry tracking.",
+  "requestFramePermissions": []
+}
